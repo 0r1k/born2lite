@@ -9,6 +9,7 @@
 @import "./components/gist.css";
 @import "./components/a11y.css";
 @import "./components/admonition.css" layer(components);
+@import "./components/spoiler.css" layer(components);
 
 html:not(.dark) {
   color-scheme: light;

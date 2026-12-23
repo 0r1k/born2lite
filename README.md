@@ -25,6 +25,24 @@ npm run sandbox
 theme show up in the running server. The sandbox config mirrors or1k.net
 settings (nord scheme, profile homepage, search, code copy).
 
+## Spoiler
+
+The one shortcode born2lite adds to the upstream set. It hides text, images or
+code behind a button, like a spoiler on a forum:
+
+```md
+{{< spoiler >}}Hidden text, **Markdown** works.{{< /spoiler >}}
+
+{{< spoiler "Show screenshot" >}}
+![Alt text](shot.png)
+{{< /spoiler >}}
+
+{{< spoiler title="Answer" open=true >}}Starts open.{{< /spoiler >}}
+```
+
+It is a plain `<details>` element, so it needs no JS. Images inside are always
+lazy, so they download only when the reader opens the spoiler.
+
 ## Use in a site
 
 ```toml

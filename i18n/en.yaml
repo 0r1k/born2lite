@@ -87,6 +87,7 @@ sharing:
 
 shortcode:
   recent_articles: "Recent"
+  spoiler: "Spoiler"
 
 recent:
   show_more: "Show More"

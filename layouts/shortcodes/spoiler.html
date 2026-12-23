@@ -1,0 +1,24 @@
+{{/*
+  spoiler: hide Markdown (text, images, code) behind a click, forum style.
+
+    {{< spoiler >}}Hidden text{{< /spoiler >}}
+    {{< spoiler "Show screenshot" >}}![Alt](shot.png){{< /spoiler >}}
+    {{< spoiler title="Plot twist" open=true >}}...{{< /spoiler >}}
+
+  Plain <details>: no JS. Lazy images inside load only when opened.
+*/}}
+{{- $title := .Get "title" | default (.Get 0) | default (i18n "shortcode.spoiler") -}}
+{{- $open := .Get "open" | default false -}}
+<details class="b2l-spoiler not-prose"{{ if or (eq $open true) (eq $open "true") }} open{{ end }}>
+  <summary class="b2l-spoiler-toggle">
+    <span class="b2l-spoiler-icon" aria-hidden="true">{{ partial "icon.html" "eye" }}</span>
+    <span>{{ $title }}</span>
+    <span class="b2l-spoiler-chevron" aria-hidden="true">{{ partial "icon.html" "chevron-down" }}</span>
+  </summary>
+  <div class="b2l-spoiler-body prose dark:prose-invert max-w-none">
+    {{- /* tells render-image the image is hidden: lazy, never the page's LCP image */ -}}
+    {{- .Page.Store.Set "b2l-in-spoiler" true -}}
+    {{- .Inner | .Page.RenderString (dict "display" "block") -}}
+    {{- .Page.Store.Set "b2l-in-spoiler" false -}}
+  </div>
+</details>

@@ -71,6 +71,26 @@ A lead paragraph: bigger text to open an article.
   {{< /accordionItem >}}
 {{< /accordion >}}
 
+## Spoiler
+
+Text, images or code behind a click, like the spoiler button on a forum:
+
+{{< spoiler >}}
+The butler did it. **Markdown** works here, and so do `inline code` and
+[links](/posts/).
+{{< /spoiler >}}
+
+{{< spoiler "Show screenshot" >}}
+![A hidden image](gallery/04.jpg "Images inside load only when the spoiler is opened")
+{{< /spoiler >}}
+
+{{< spoiler title="Full config" >}}
+```toml
+[params.article]
+  showComments = true
+```
+{{< /spoiler >}}
+
 ## Tabs
 
 {{< tabs >}}

@@ -11,7 +11,7 @@
 {{- if not $isRemote -}}
   {{- $resource = or ($.Page.Resources.GetMatch $urlStr) (resources.Get $urlStr) -}}
 {{- end -}}
-{{- $first := eq .Ordinal 0 -}}
+{{- $first := and (eq .Ordinal 0) (not (.Page.Store.Get "b2l-in-spoiler")) -}}
 {{- $v := dict -}}
 {{- if and $resource (not $disableImageOptimizationMD) -}}
   {{- $v = partial "webp-srcset.html" $resource -}}
