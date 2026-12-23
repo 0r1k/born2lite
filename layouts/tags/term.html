@@ -1,0 +1,41 @@
+{{ define "main" }}
+  {{ .Scratch.Set "scope" "term" }}
+
+  <header class="mt-5">
+    <h1 class="mt-5 text-4xl font-extrabold text-neutral-900 dark:text-neutral">{{ .Title }}</h1>
+    <div class="mt-1 mb-2 text-base text-neutral-500 dark:text-neutral-400 print:hidden">
+      {{ partial "article-meta/term.html" (dict "context" . "scope" "single") }}
+    </div>
+  </header>
+
+  {{ partial "ad-slot.html" "header" }}
+
+  {{ if .Content }}
+    <section class="mt-0 mb-5 prose max-w-prose dark:prose-invert">
+      {{ .Content }}
+    </section>
+  {{ end }}
+
+  {{/* Card view, same grid/thumbnail style as /digests/ (layouts/digests/list.html),
+       instead of the theme's default plain [date] + link list -- this layout is
+       scoped to the "tags" taxonomy only (layouts/tags/term.html), so /categories/,
+       /authors/, /series/ term pages and /tools/, /blog/, and the homepage's
+       "Recent" lists are untouched. */}}
+  {{ if gt .Pages 0 }}
+    <section class="w-full grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+      {{ range (.Paginate (.Pages.ByDate.Reverse) 24).Pages }}
+        {{ partial "news-card.html" . }}
+      {{ end }}
+    </section>
+  {{ else }}
+    <section class="mt-10 prose dark:prose-invert">
+      <p class="py-8 border-t">
+        <em>{{ i18n "term.no_articles" | emojify }}</em>
+      </p>
+    </section>
+  {{ end }}
+
+  {{ partial "pagination.html" . }}
+
+  {{ partial "ad-slot.html" "footer" }}
+{{ end }}

@@ -1,0 +1,42 @@
+{{- /* Site override of the theme hook: WebP srcset via partials/webp-srcset
+       (q90, no upscaling, full-width copy included) instead of the theme's
+       800/1280 resizes at default quality, which looked soft. width/height
+       stay the original's so the box is reserved (no layout shift); the
+       first image is eager for LCP, the rest lazy; zoom opens the original. */ -}}
+{{- $disableImageOptimizationMD := .Page.Site.Params.disableImageOptimizationMD | default false -}}
+{{- $urlStr := .Destination | safeURL -}}
+{{- $url := urls.Parse $urlStr -}}
+{{- $isRemote := findRE "^(https?|data)" $url.Scheme -}}
+{{- $resource := "" -}}
+{{- if not $isRemote -}}
+  {{- $resource = or ($.Page.Resources.GetMatch $urlStr) (resources.Get $urlStr) -}}
+{{- end -}}
+{{- $first := eq .Ordinal 0 -}}
+{{- $v := dict -}}
+{{- if and $resource (not $disableImageOptimizationMD) -}}
+  {{- $v = partial "webp-srcset.html" $resource -}}
+{{- end -}}
+<figure
+  {{- range $k, $val := .Attributes -}}
+    {{- if $val -}}
+      {{- printf " %s=%q" $k ($val | transform.HTMLEscape) | safeHTMLAttr -}}
+    {{- end -}}
+  {{- end -}}>
+  <img
+    class="my-0 rounded-md"
+    {{ if $first }}loading="eager" fetchpriority="high"{{ else }}loading="lazy" fetchpriority="low"{{ end }}
+    decoding="async"
+    alt="{{ .Text }}"
+    {{- with $v.src }}
+    src="{{ . }}"
+    srcset="{{ $v.srcset }}"
+    sizes="(min-width: 768px) 800px, 100vw"
+    data-zoom-src="{{ $resource.RelPermalink }}"
+    {{- else }}
+    src="{{ with $resource }}{{ .RelPermalink }}{{ else }}{{ $urlStr }}{{ end }}"
+    {{- end }}
+    {{- with $resource }}{{ if ne .MediaType.SubType "svg" }}
+    width="{{ .Width }}" height="{{ .Height }}"
+    {{- end }}{{ end }}>
+  {{- with .Title }}<figcaption>{{ . | markdownify }}</figcaption>{{ end -}}
+</figure>

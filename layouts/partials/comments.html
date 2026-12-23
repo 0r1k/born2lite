@@ -1,0 +1,47 @@
+{{- /* giscus comments, loaded only when the reader asks for them: the giscus
+     iframe and its script are the heaviest thing on an article page, and
+     most readers never open comments.
+     Configure in params.toml:
+       [giscus]
+         repo = "owner/repo"
+         repoId = "R_..."
+         category = "General"
+         categoryId = "DIC_..."
+         # optional: mapping = "pathname", theme = "light", lang = "en",
+         # inputPosition = "top", reactions = true */ -}}
+{{- with site.Params.giscus }}
+  {{- if and .repo .repoId .categoryId }}
+    <div id="b2l-comments">
+      <button
+        type="button"
+        id="b2l-comments-load"
+        class="rounded border border-primary-500 px-4 py-2 text-sm font-semibold hover:border-transparent hover:bg-primary-500 hover:text-neutral dark:hover:text-neutral-800">
+        {{ i18n "article.show_comments" | default "Show comments" }}
+      </button>
+    </div>
+    <script>
+      document.getElementById("b2l-comments-load").addEventListener("click", function () {
+        var box = document.getElementById("b2l-comments");
+        var s = document.createElement("script");
+        s.src = "https://giscus.app/client.js";
+        s.async = true;
+        s.crossOrigin = "anonymous";
+        var attrs = {
+          "data-repo": {{ .repo }},
+          "data-repo-id": {{ .repoId }},
+          "data-category": {{ .category | default "General" }},
+          "data-category-id": {{ .categoryId }},
+          "data-mapping": {{ .mapping | default "pathname" }},
+          "data-strict": "0",
+          "data-reactions-enabled": {{ cond (ne .reactions false) "1" "0" }},
+          "data-emit-metadata": "0",
+          "data-input-position": {{ .inputPosition | default "top" }},
+          "data-theme": {{ .theme | default "light" }},
+          "data-lang": {{ .lang | default site.Language.Lang }},
+        };
+        for (var k in attrs) s.setAttribute(k, attrs[k]);
+        box.replaceChildren(s);
+      });
+    </script>
+  {{- end }}
+{{- end }}

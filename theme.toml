@@ -1,0 +1,14 @@
+# born2lite theme for Hugo
+
+name = "born2lite"
+license = "MIT"
+description = "A lightweight Hugo theme built with Tailwind CSS: what or1k.net needs and nothing more."
+homepage = "https://github.com/0r1k/born2lite"
+min_version = "0.170.0"
+
+tags = ["blog", "minimal", "lightweight", "responsive", "dark mode", "tailwind"]
+features = ["syntax highlighting", "dark mode", "search"]
+
+[author]
+  name = "OR1K"
+  homepage = "https://or1k.net/"

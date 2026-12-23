@@ -1,0 +1,16 @@
+{{/* Deferred until first user interaction (or a timeout fallback) — see the
+     waitForInteraction() helper in head.html — so gtag.js doesn't compete
+     with the page's own render-blocking/critical-path resources. */}}
+<script>
+  waitForInteraction(function () {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id={{ site.Config.Services.GoogleAnalytics.ID }}';
+    document.head.appendChild(s);
+
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', '{{ site.Config.Services.GoogleAnalytics.ID }}');
+  });
+</script>

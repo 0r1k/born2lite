@@ -1,0 +1,35 @@
+{{/* Returns WebP variants of an image resource for srcset, never upscaled
+     and always including a full-width copy, so hi-DPI phones get every
+     original pixel (no soft text in screenshots).
+     q90; "text" hint for PNG (screenshots/graphics: no ringing around
+     glyphs on dark UIs), "photo" for everything else.
+     Returns: dict src (largest webp), srcset, width, height (original's),
+     or empty dict when the image shouldn't be processed (svg, gif). */}}
+{{ $img := . }}
+{{ $out := dict }}
+{{ $sub := $img.MediaType.SubType }}
+{{ if not (in (slice "svg" "svg+xml" "gif") $sub) }}
+  {{ $hint := cond (eq $sub "png") "text" "photo" }}
+  {{ $opts := printf "webp q90 %s" $hint }}
+  {{/* largest copy capped at 1920px: covers an 800px column at 2x and a
+       phone at 3x; some sources are 8K photos (the WebP encoder runs out of
+       memory on those, and nobody needs them inline -- zoom has the original) */}}
+  {{ $maxW := 1920 }}
+  {{ $fullW := cond (gt $img.Width $maxW) $maxW $img.Width }}
+  {{ $full := "" }}
+  {{ if gt $img.Width $maxW }}
+    {{ $full = $img.Resize (printf "%dx %s" $maxW $opts) }}
+  {{ else }}
+    {{ $full = $img.Process $opts }}
+  {{ end }}
+  {{ $set := slice }}
+  {{ range slice 480 800 1200 1600 }}
+    {{ if lt . $fullW }}
+      {{ $r := $img.Resize (printf "%dx %s" . $opts) }}
+      {{ $set = $set | append (printf "%s %dw" $r.RelPermalink .) }}
+    {{ end }}
+  {{ end }}
+  {{ $set = $set | append (printf "%s %dw" $full.RelPermalink $fullW) }}
+  {{ $out = dict "src" $full.RelPermalink "srcset" (delimit $set ", ") "width" $img.Width "height" $img.Height }}
+{{ end }}
+{{ return $out }}

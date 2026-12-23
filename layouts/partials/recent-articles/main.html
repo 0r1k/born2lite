@@ -1,0 +1,14 @@
+{{/* Homepage "Recent" section for the profile layout: the newest pages of
+     params.mainSections as a dated list, plus an optional show-more link.
+     A site with several sections can call recent-articles/block.html once
+     per section instead. */}}
+{{ if .Site.Params.homepage.showRecent | default false }}
+  {{ $count := .Site.Params.homepage.showRecentItems | default 5 }}
+  {{ $pages := where .Site.RegularPages "Type" "in" .Site.Params.mainSections }}
+  {{ partial "recent-articles/block.html" (dict
+    "title" (i18n "shortcode.recent_articles")
+    "pages" (first $count $pages.ByDate.Reverse)
+    "more" (.Site.Params.homepage.showMoreLinkDest | default "/posts/")
+    "showMore" (.Site.Params.homepage.showMoreLink | default false)
+  ) }}
+{{ end }}

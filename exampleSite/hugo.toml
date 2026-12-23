@@ -1,0 +1,142 @@
+# born2lite sandbox: a small site to try the theme on.
+#   cd exampleSite && hugo server        (or: npm run sandbox, from the theme root)
+# themes/born2lite is a symlink to the theme root, so theme edits show up live.
+# Settings below mirror or1k.net, so the sandbox looks like the real site.
+
+baseURL = "http://localhost:1313/"
+title = "born2lite sandbox"
+theme = "born2lite"
+locale = "en"
+defaultContentLanguage = "en"
+enableEmoji = true
+enableRobotsTXT = true
+summaryLength = 30
+
+[pagination]
+  pagerSize = 10
+
+[taxonomies]
+  tag = "tags"
+  category = "categories"
+  author = "authors"
+  series = "series"
+
+[outputFormats.LLMS]
+  mediaType = "text/plain"
+  baseName = "llms"
+  isPlainText = true
+  isHTML = false
+
+[outputs]
+  # JSON = the search index
+  home = ["HTML", "RSS", "JSON", "LLMS"]
+  section = ["HTML", "RSS"]
+  taxonomy = ["HTML"]
+  term = ["HTML"]
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.parser]
+      wrapStandAloneImageWithinParagraph = false
+      [markup.goldmark.parser.attribute]
+        block = true
+    [markup.goldmark.renderer]
+      unsafe = true
+    # lets KaTeX see \( \) and $$ $$ before Markdown eats the backslashes
+    [markup.goldmark.extensions.passthrough]
+      enable = true
+      [markup.goldmark.extensions.passthrough.delimiters]
+        block = [['\[', '\]'], ['$$', '$$']]
+        inline = [['\(', '\)']]
+  [markup.highlight]
+    noClasses = false
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 4
+
+[menus]
+  [[menus.main]]
+    name = "[Posts]"
+    pageRef = "posts"
+    weight = 10
+  [[menus.main]]
+    name = "[Tags]"
+    pageRef = "tags"
+    weight = 20
+  [[menus.main]]
+    name = "[About]"
+    pageRef = "about"
+    weight = 30
+
+[params]
+  # schemes in assets/css/schemes/: born2lite (default), nord (or1k.net),
+  # dracula, github, gruvbox-dark, tokyo-night, congo, ocean, slate, ...
+  colorScheme = "nord"
+  defaultAppearance = "light"
+  autoSwitchAppearance = false
+  mainSections = ["posts"]
+  description = "A sandbox for the born2lite Hugo theme."
+  enableSearch = true
+  enableCodeCopy = true
+  smartTOC = true
+  fingerprintAlgorithm = "sha512"
+
+  [params.author]
+    name = "Sandbox Author"
+    image = "img/author.png"
+    headline = "Testing born2lite, one page at a time"
+    bio = "This is the **author bio** from `params.author.bio`. It is shown on the profile homepage."
+    links = [
+      { github = "https://github.com/" },
+      { gitlab = "https://gitlab.com/" },
+      { telegram = "https://t.me/" },
+    ]
+
+  [params.header]
+    layout = "basic"
+
+  [params.footer]
+    showMenu = false
+    showCopyright = true
+    showThemeAttribution = true
+    showAppearanceSwitcher = true
+    showScrollToTop = true
+
+  [params.homepage]
+    layout = "profile"
+    showRecent = true
+    showRecentItems = 5
+    showMoreLink = true
+    showMoreLinkDest = "/posts/"
+
+  [params.article]
+    showDate = true
+    showDateUpdated = true
+    showReadingTime = true
+    showReadingProgress = true
+    showBreadcrumbs = true
+    showHeadingAnchors = true
+    showTableOfContents = true
+    showTaxonomies = true
+    showPagination = true
+    showAuthor = false
+    showHero = false
+    # needs [params.giscus] below; without it the comments block stays empty
+    showComments = true
+    sharingLinks = ["linkedin", "twitter", "bluesky", "mastodon", "reddit", "email", "telegram"]
+
+  [params.list]
+    showBreadcrumbs = false
+    showTableOfContents = false
+
+  [params.taxonomy]
+    showTermCount = true
+    cardView = true
+
+  # Comments load only when the reader clicks "Show comments". Fill in a real
+  # repo (https://giscus.app) to try it; the sandbox leaves it off.
+  # [params.giscus]
+  #   repo = "owner/repo"
+  #   repoId = "R_..."
+  #   category = "General"
+  #   categoryId = "DIC_..."

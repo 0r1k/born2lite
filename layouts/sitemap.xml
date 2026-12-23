@@ -1,0 +1,36 @@
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+{{- /* No <changefreq>/<priority>: Google ignores both. <lastmod> only
+       where it reflects a real change. */ -}}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml">
+{{ range .Data.Pages }}{{ if and (not .Sitemap.Disable) (not (in .Site.Params.sitemap.excludedKinds .Kind)) }}{{ if and (.Param "xml" | default true) (or (not .Params.externalUrl) (and (.Params.externalUrl) (and (not (hasPrefix .Params.externalUrl "http://")) (not (hasPrefix .Params.externalUrl "https://"))))) (not .Params.excludeFromSearch) }}
+{{- if .Permalink -}}{{ $link := .Permalink }}{{ if .Params.externalUrl }}{{ $link = printf "%s%s" .Site.BaseURL (substr .Params.externalUrl 1) }}{{ end }}
+  <url>
+    <loc>{{ $link }}</loc>{{ if not .Lastmod.IsZero }}
+    <lastmod>{{ safeHTML ( .Lastmod.Format "2006-01-02T15:04:05-07:00" ) }}</lastmod>{{ end }}{{ if .IsTranslated }}{{ range .Translations }}
+    <xhtml:link
+      rel="alternate"
+      hreflang="{{ .Language.Locale }}"
+      href="{{ .Permalink }}"
+    />{{ end }}
+    <xhtml:link
+      rel="alternate"
+      hreflang="{{ .Language.Locale }}"
+      href="{{ $link }}"
+    />{{ end }}
+  </url>
+{{- end -}}{{ end }}{{ end }}{{ end }}
+{{- /* Tool pages (content/tools/*.md) aren't rendered by Hugo: ipcalc is
+       reverse-proxied to a Go app, the rest are static/ passthroughs, so the
+       loop above skips them. List each by its `link`, with lastmod taken from
+       the static page's mtime (falls back to the front-matter date). */ -}}
+{{ range where (where site.RegularPages "Section" "tools") "Params.link" "!=" nil }}
+  {{- $lastmod := .Lastmod -}}
+  {{- $index := printf "static%sindex.html" .Params.link -}}
+  {{- if fileExists $index }}{{ $lastmod = (os.Stat $index).ModTime }}{{ end }}
+  <url>
+    <loc>{{ absURL .Params.link }}</loc>{{ if not $lastmod.IsZero }}
+    <lastmod>{{ safeHTML ( $lastmod.Format "2006-01-02T15:04:05-07:00" ) }}</lastmod>{{ end }}
+  </url>
+{{- end }}
+</urlset>

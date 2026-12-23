@@ -1,0 +1,126 @@
+{{/* Card for the /news grid. Based on the theme's article-link/card.html
+     (same image-resolution logic, same markup/classes for visual
+     consistency) but with its own meta line -- date + reading time only,
+     no views/likes clutter in a dense grid of cards. The single article
+     page still shows views/likes via the normal article-meta partial. */}}
+{{ $disableImageOptimization := site.Store.Get "disableImageOptimization" }}
+
+{{ $page := .Page }}
+{{ $featured := "" }}
+{{ $featuredURL := "" }}
+{{ $cardImg := dict }}
+{{ $thumbnailAspectRatio := site.Params.thumbnailAspectRatio | default "1.5" }}
+{{ $thumbnailAspectRatio = replaceRE "[^0-9.]" "" $thumbnailAspectRatio }}
+{{ if eq $thumbnailAspectRatio "" }}{{ $thumbnailAspectRatio = "1.5" }}{{ end }}
+{{ if not .Params.hideFeatureImage }}
+  {{ with $page }}
+    {{ $p := . }}
+    {{ with .Params.featureimage }}
+      {{ if or (strings.HasPrefix . "http:") (strings.HasPrefix . "https:") }}
+        {{ if site.Params.hotlinkFeatureImage }}
+          {{ $featuredURL = . }}
+        {{ else }}
+          {{ $featured = resources.GetRemote . }}
+        {{ end }}
+      {{ else }}
+        {{ $featured = $p.Resources.Get . }}
+        {{ if not $featured }}
+          {{ $featured = resources.Get . }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+
+    {{ if not (or $featured $featuredURL) }}
+      {{ $images := .Resources.ByType "image" }}
+      {{ range slice "*feature*" "*cover*" "*thumbnail*" }}
+        {{ if not $featured }}{{ $featured = $images.GetMatch . }}{{ end }}
+      {{ end }}
+    {{ end }}
+
+    {{ if not (or $featured $featuredURL) }}
+      {{ $default := site.Store.Get "defaultFeaturedImage" }}
+      {{ if $default.url }}
+        {{ $featuredURL = $default.url }}
+      {{ else if $default.obj }}
+        {{ $featured = $default.obj }}
+      {{ end }}
+    {{ end }}
+
+    {{ if not $featuredURL }}
+      {{ with $featured }}
+        {{ $featuredURL = .RelPermalink }}
+        {{/* WebP srcset (q90, never upscaled) instead of a fixed 600px
+             resize, which looked soft on hi-DPI phones */}}
+        {{ if not $disableImageOptimization }}
+          {{ $cardImg = partial "webp-srcset.html" . }}
+          {{ with $cardImg.src }}{{ $featuredURL = . }}{{ end }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+<article
+  class="article-link--card relative min-h-full min-w-full overflow-hidden rounded-lg border border-neutral-300 dark:border-neutral-600">
+  {{ with $featuredURL }}
+    <div
+      class="flex-none relative overflow-hidden thumbnail_card"
+      style="--thumbnail-aspect-ratio: {{ $thumbnailAspectRatio }}">
+      <img
+        src="{{ . }}"
+        {{- with $cardImg.srcset }}
+        srcset="{{ . }}"
+        sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+        {{- end }}
+        role="presentation"
+        loading="lazy"
+        decoding="async"
+        class="not-prose absolute inset-0 w-full h-full object-cover" />
+    </div>
+  {{ end }}
+  <div class="p-4">
+    <header>
+      <a
+        href="{{ $page.RelPermalink }}"
+        class="not-prose before:absolute before:inset-0 decoration-primary-500 dark:text-neutral text-xl font-bold text-neutral-800 hover:underline hover:underline-offset-2">
+        <h2>{{ .Title | emojify }}</h2>
+      </a>
+    </header>
+    <div class="flex flex-row flex-wrap items-center text-sm text-neutral-500 dark:text-neutral-400">
+      {{ partial "meta/date.html" .Date }}
+      <span class="px-2 text-primary-500">&middot;</span>
+      {{ partial "meta/reading-time.html" . }}
+    </div>
+    {{ if .Params.showTaxonomies | default (.Site.Params.article.showTaxonomies | default false) }}
+      <div class="flex flex-row flex-wrap items-center text-sm text-neutral-500 dark:text-neutral-400">
+        {{ range $taxonomy, $terms := .Site.Taxonomies }}
+          {{ if gt (len ($page.GetTerms $taxonomy)) 0 }}
+            {{ range $page.GetTerms $taxonomy }}
+              {{ if or (eq $taxonomy "authors") (eq $taxonomy "series") }}
+                {{ continue }}
+              {{ else if eq $taxonomy "categories" }}
+                {{ if .Params.showCategories | default (.Site.Params.article.showCategories | default true) }}
+                  <a class="relative mt-[0.5rem] me-2" href="{{ .RelPermalink }}">
+                    {{ partial "badge.html" .LinkTitle }}
+                  </a>
+                {{ end }}
+              {{ else if eq $taxonomy "tags" }}
+                {{ if .Params.showTags | default (.Site.Params.article.showTags | default true) }}
+                  <a class="relative mt-[0.5rem] me-2" href="{{ .RelPermalink }}">
+                    {{ partial "badge.html" .LinkTitle }}
+                  </a>
+                {{ end }}
+              {{ end }}
+            {{ end }}
+          {{ end }}
+        {{ end }}
+      </div>
+    {{ end }}
+    {{ if .Params.showSummary | default (.Site.Params.list.showSummary | default false) }}
+      <div class="article-link__summary prose dark:prose-invert mt-1 line-clamp-5">
+        {{ .Summary | plainify }}
+      </div>
+    {{ end }}
+  </div>
+  <div class="px-6 pt-4 pb-2"></div>
+</article>

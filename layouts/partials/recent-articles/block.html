@@ -1,0 +1,14 @@
+{{/* One "Recent ..." section: heading, dated list, optional show-more button.
+     Context: dict with title, pages, more (URL), showMore (bool). */}}
+<h2 class="mt-8 text-2xl font-extrabold mb-10">{{ .title | emojify }}</h2>
+{{ partial "recent-articles/list.html" .pages }}
+{{ if .showMore }}
+  <div class="mt-10 flex justify-center">
+    <a href="{{ .more | relLangURL }}">
+      <button
+        class="bg-transparent hover:text-primary-500 prose dark:prose-invert font-semibold py-2 px-4 border border-primary-500 hover:border-transparent rounded">
+        {{ i18n "recent.show_more" | markdownify }}
+      </button>
+    </a>
+  </div>
+{{ end }}

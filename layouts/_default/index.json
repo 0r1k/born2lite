@@ -1,0 +1,31 @@
+{{- /* Search index for the theme's Fuse.js search (params.enableSearch).
+     Only real content: digests, blog posts, tools/games and /whoami --
+     no section/taxonomy/term pages (107 tag pages drowned the results).
+     Tools are render:false stubs, so their permalink is the tool itself
+     (params.link), not externalUrl: the theme opens externalUrl in a new
+     tab and prints the URL next to the title. Tool stubs have no body,
+     so their content is description + URL slug ("ipcalc" finds IP Calc). */ -}}
+{{- $index := slice -}}
+{{- range site.RegularPages -}}
+  {{- if not .Params.excludeFromSearch -}}
+    {{- $section := "" -}}
+    {{- with .Section -}}
+      {{- with site.GetPage "section" . }}{{ $section = .Title }}{{ end -}}
+    {{- else -}}
+      {{- $section = "About" -}}
+    {{- end -}}
+    {{- $item := dict
+      "title" (.Title | emojify | safeJS)
+      "section" ($section | safeJS)
+      "summary" ((.Description | default .Summary) | plainify | htmlUnescape | safeJS)
+      "content" ((cond (eq .Section "tools") (printf "%s %s" .Description (trim (.Params.link | default "") "/")) .Plain) | safeJS)
+      "permalink" (.Params.link | default .RelPermalink)
+      "type" .Type
+    -}}
+    {{- if and .Date (ne .Section "tools") (ne .Section "") -}}
+      {{- $item = merge $item (dict "date" (.Date | time.Format (site.Language.Params.dateFormat | default ":date_long"))) -}}
+    {{- end -}}
+    {{- $index = $index | append $item -}}
+  {{- end -}}
+{{- end -}}
+{{- $index | jsonify -}}
