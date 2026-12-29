@@ -47,6 +47,7 @@ forgejoDefaultServer = "https://codeberg.org"
   # version = "v1.0.0" # Used when the lookup returns nothing or lookup = false.
 
 [seo]
+# homeTitle = "Site name - what it is about" # <title> of the homepage only. Defaults to the site title.
 # metaDescriptionOrder = ["summary", "description", "site"] # Controls the fallback order for the HTML meta description. Valid values are "summary", "description", and "site".
 # disableTitleSuffix = false # Set to true to drop the " · Site Title" suffix from page titles.
 

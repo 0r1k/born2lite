@@ -24,8 +24,9 @@
 
   {{/* Title */}}
   {{ if .IsHome }}
-    <title>{{ .Site.Title | emojify }}</title>
-    <meta name="title" content="{{ .Site.Title | emojify }}">
+    {{ $homeTitle := .Site.Params.seo.homeTitle | default .Site.Title }}
+    <title>{{ $homeTitle | emojify }}</title>
+    <meta name="title" content="{{ $homeTitle | emojify }}">
   {{ else }}
     <title>{{ .Title | plainify | emojify }} &middot; {{ .Site.Title | emojify }}</title>
     <meta name="title" content="{{ .Title | plainify | emojify }} &middot; {{ .Site.Title | emojify }}">
